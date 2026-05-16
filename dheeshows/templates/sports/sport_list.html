@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sports In {{ city }} | DheeShows{% endblock %}
+{% block body_class %}home-layout live-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+{{ sports|json_script:"live-data" }}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/></svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/></svg>
+    </span>
+</button>
+
+<section class="live-page themed-live-page" x-data="liveListing('sports')" x-init="init()">
+    <nav class="category-selector live-category-selector" aria-label="Entertainment categories">
+        <a href="{% url 'movies:list' %}">Movies</a>
+        <a href="{% url 'events:list' %}">Events</a>
+        <a class="is-active" href="{% url 'sports:home' %}">Sports</a>
+    </nav>
+
+    <div class="live-list-shell">
+        <aside class="filters-panel themed-live-filters">
+            <div class="filters-header">
+                <h1>Filters</h1>
+                <button type="button" @click="clearAll()">Clear All</button>
+            </div>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Sports Type</span>
+                    <button type="button" @click="clearGroup('tags')">Clear</button>
+                </div>
+                <div class="filter-options">
+                    {% for sport_type in sport_types %}
+                        <button type="button" :class="{ 'is-selected': selected.tags.includes('{{ sport_type }}') }" @click="toggle('tags', '{{ sport_type }}')">{{ sport_type }}</button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Date</span>
+                    <button type="button" @click="selected.date = ''; resetRows()">Clear</button>
+                </div>
+                <input class="live-filter-input" type="date" x-model="selected.date" @change="resetRows()">
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>More Filters</span>
+                    <button type="button" @click="clearGroup('more')">Clear</button>
+                </div>
+                <div class="filter-options">
+                    <button type="button" :class="{ 'is-selected': selected.more.includes('promoted') }" @click="toggle('more', 'promoted')">Promoted</button>
+                    <button type="button" :class="{ 'is-selected': selected.more.includes('weekend') }" @click="toggle('more', 'weekend')">Weekend</button>
+                    <button type="button" :class="{ 'is-selected': selected.more.includes('today') }" @click="toggle('more', 'today')">Today</button>
+                    <button type="button" :class="{ 'is-selected': selected.more.includes('week') }" @click="toggle('more', 'week')">This Week</button>
+                    <button type="button" :class="{ 'is-selected': selected.more.includes('under500') }" @click="toggle('more', 'under500')">Under &#8377;500</button>
+                </div>
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Price</span>
+                    <button type="button" @click="selected.maxPrice = {{ max_price|floatformat:0 }}; resetRows()">Clear</button>
+                </div>
+                <input class="price-range" type="range" min="0" max="{{ max_price|floatformat:0 }}" step="50" x-model.number="selected.maxPrice" @input="resetRows()">
+                <div class="price-row"><span>&#8377; 0</span><span>&#8377; <span x-text="selected.maxPrice"></span>+</span></div>
+            </section>
+        </aside>
+
+        <div class="live-content themed-live-content">
+            <div class="movies-heading">
+                <h1>Sports In {{ city }}</h1>
+            </div>
+
+            <div class="live-grid themed-live-grid">
+                <template x-for="item in visibleItems()" :key="item.slug">
+                    <a class="live-card themed-live-card" :href="`/sports/${item.slug}/`">
+                        <div class="live-poster" :style="posterStyle(item)">
+                            <template x-if="item.badge">
+                                <span class="listing-badge" x-text="item.badge"></span>
+                            </template>
+                            <span class="live-heart">&#9825;</span>
+                            <span class="live-date-badge"><b x-text="item.day"></b><strong x-text="item.day_num"></strong><small x-text="item.month"></small></span>
+                            <div>
+                                <h2 x-text="item.title"></h2>
+                                <p x-text="item.location"></p>
+                                <small><span>&bull;</span> <span x-text="item.category"></span></small>
+                                <small>&#8377; <span x-text="item.price"></span> onwards</small>
+                            </div>
+                        </div>
+                    </a>
+                </template>
+            </div>
+
+            <div class="empty-state" x-show="filteredItems().length === 0" x-cloak>
+                <h2>No sports match these filters</h2>
+                <p>Clear a filter to see more sports.</p>
+            </div>
+
+            <div class="movies-load-more" x-show="isLoading || visibleCount < filteredItems().length" x-cloak>
+                <span></span>
+                <strong x-text="isLoading ? 'Loading more sports...' : 'Scroll for more sports'"></strong>
+                <small x-text="isLoading ? 'Preparing the next row' : 'Next row appears as you scroll'"></small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}"></script>
+<script src="{% static 'js/live-listing.js' %}"></script>
+{% endblock %}

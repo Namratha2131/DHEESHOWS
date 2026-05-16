@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ item.title }} | DheeShows{% endblock %}
+{% block body_class %}home-layout live-detail-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/></svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/></svg>
+    </span>
+</button>
+
+<section class="live-detail-page">
+    <nav class="category-selector live-detail-tabs" aria-label="Entertainment categories">
+        <a href="{% url 'movies:list' %}">Movies</a>
+        <a class="{% if kind == 'Event' %}is-active{% endif %}" href="{% url 'events:list' %}">Events</a>
+        <a class="{% if kind == 'Sport' %}is-active{% endif %}" href="{% url 'sports:home' %}">Sports</a>
+    </nav>
+
+    <div class="live-detail-shell">
+        <main class="live-detail-main">
+            <div class="live-detail-breadcrumb">
+                <a href="{% url 'core:home' %}">Home</a>
+                <span>&rsaquo;</span>
+                {% if kind == "Event" %}
+                    <a href="{% url 'events:list' %}">Events</a>
+                {% else %}
+                    <a href="{% url 'sports:home' %}">Sports</a>
+                {% endif %}
+                <span>&rsaquo;</span>
+                <strong>{{ item.title }}</strong>
+            </div>
+
+            <h1>{{ item.title }}</h1>
+
+            <div class="live-detail-meta">
+                {% if item.date_long %}<span>{{ item.date_long }}</span>{% endif %}
+                {% if item.duration %}<span>{{ item.duration }}</span>{% endif %}
+                {% if item.age %}<span>{{ item.age }}</span>{% endif %}
+                {% if item.language_text %}<span>{{ item.language_text }}</span>{% endif %}
+            </div>
+
+            <div class="live-detail-hero {{ item.theme }}"{% if item.image_url %} style="background-image: linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.24)), url('{{ item.image_url }}');"{% endif %}>
+                <div>
+                    <strong>{{ item.title }}</strong>
+                    {% if item.category %}<span>{{ item.category }}</span>{% endif %}
+                </div>
+                <button type="button">Book Now <span>&rarr;</span></button>
+            </div>
+
+            {% if item.tags %}
+                <div class="live-detail-chips">
+                    {% for tag in item.tags %}
+                        <span>{{ tag }}</span>
+                    {% endfor %}
+                    {% if item.age %}<span>{{ item.age }}</span>{% endif %}
+                    <button type="button">&#9825; I'm Interested</button>
+                </div>
+            {% endif %}
+
+            {% if item.description %}
+                <section class="live-detail-section">
+                    <h2>About The {{ kind }}</h2>
+                    <p>{{ item.description }}</p>
+                    <a href="#">Read More</a>
+                </section>
+            {% endif %}
+
+            {% if item.tags %}
+                <section class="live-detail-section">
+                    <h2>Highlights</h2>
+                    <div class="live-highlight-grid">
+                        {% for tag in item.tags|slice:":3" %}
+                            <article>
+                                <span>&#9734;</span>
+                                <strong>{{ tag }}</strong>
+                                <small>Curated {{ kind|lower }} experience.</small>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if item.location %}
+                <section class="live-detail-section">
+                    <h2>Venue</h2>
+                    <div class="live-venue-card">
+                        <span>&#128205;</span>
+                        <div>
+                            <strong>{{ item.location }}</strong>
+                            <small>{{ item.location }}</small>
+                        </div>
+                        <a href="#">Get Directions</a>
+                    </div>
+                </section>
+            {% endif %}
+
+            <section class="live-detail-section live-ticket-card">
+                <h2>M-Ticket</h2>
+                <div>
+                    <span>&#127915;</span>
+                    <p>Contactless Ticketing & Fast-track Entry with M-ticket.</p>
+                    <a href="#">Learn More <span>&rarr;</span></a>
+                </div>
+            </section>
+
+            {% if related_items %}
+                <section class="live-detail-section">
+                    <div class="live-related-title">
+                        <h2>You may also like</h2>
+                        {% if kind == "Event" %}
+                            <a href="{% url 'events:list' %}">View all &rsaquo;</a>
+                        {% else %}
+                            <a href="{% url 'sports:home' %}">View all &rsaquo;</a>
+                        {% endif %}
+                    </div>
+                    <div class="live-related-grid">
+                        {% for related in related_items %}
+                            {% if kind == "Event" %}
+                                <a href="{% url 'events:detail' related.slug %}">
+                            {% else %}
+                                <a href="{% url 'sports:detail' related.slug %}">
+                            {% endif %}
+                                <div class="{{ related.theme }}"{% if related.image_url %} style="background-image: linear-gradient(180deg, rgba(0,0,0,.04), rgba(0,0,0,.84)), url('{{ related.image_url }}');"{% endif %}></div>
+                                <strong>{{ related.title }}</strong>
+                                {% if related.date %}<small>{{ related.date }}</small>{% endif %}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </main>
+
+        <aside class="live-booking-sidebar">
+            <article>
+                <h2>{{ kind }} Details</h2>
+                <ul>
+                    {% if item.date_long %}<li><span>Date</span><strong>{{ item.date_long }}</strong></li>{% endif %}
+                    {% if item.duration %}<li><span>Duration</span><strong>{{ item.duration }}</strong></li>{% endif %}
+                    {% if item.age %}<li><span>Age</span><strong>{{ item.age }}</strong></li>{% endif %}
+                    {% if item.language_text %}<li><span>Language</span><strong>{{ item.language_text }}</strong></li>{% endif %}
+                    {% if item.location %}<li><span>Venue</span><strong>{{ item.location }}</strong></li>{% endif %}
+                </ul>
+                {% if item.price %}
+                    <div class="live-sidebar-price">
+                        <span>Price starts from</span>
+                        <strong>&#8377;{{ item.price }}</strong>
+                        <small>Available</small>
+                    </div>
+                    <button type="button">Book Now <span>&rarr;</span></button>
+                {% endif %}
+            </article>
+
+            <article class="live-secure-card">
+                <h3>Secure Booking</h3>
+                <p>Your data is safe with us.</p>
+                <div>
+                    <span>SSL<br>Encrypted</span>
+                    <span>Safe<br>Payments</span>
+                    <span>Trusted<br>Platform</span>
+                </div>
+            </article>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

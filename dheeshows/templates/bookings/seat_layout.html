@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Seat Layout | DheeShows{% endblock %}
+{% block body_class %}seat-layout-flow{% endblock %}
+
+{% block content %}
+<section
+    class="seat-layout-page"
+    x-data="{
+        selected: [],
+        max: {{ count }},
+        toggle(id, price) {
+            const exists = this.selected.find((seat) => seat.id === id);
+            if (exists) {
+                this.selected = this.selected.filter((seat) => seat.id !== id);
+                return;
+            }
+            if (this.selected.length < this.max) {
+                this.selected.push({ id, price });
+            }
+        },
+        isSelected(id) {
+            return this.selected.some((seat) => seat.id === id);
+        },
+        total() {
+            return this.selected.reduce((sum, seat) => sum + Number(seat.price), 0);
+        },
+        selectedText() {
+            return this.selected.map((seat) => seat.id).join(', ');
+        },
+        confirmOpen: false
+    }"
+    @keydown.escape.window="confirmOpen = false"
+>
+    <header class="seat-layout-topbar">
+        <a class="seat-layout-back" href="{% url 'bookings:seat_count' movie.slug show.id %}?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ selected_date }}&time={{ selected_time|urlencode }}" aria-label="Back to seat count">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5 9 12l6.5 6.5-1.8 1.8L5.4 12l8.3-8.3 1.8 1.8Z"/></svg>
+        </a>
+        <div class="seat-layout-movie">
+            {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+            {% endif %}
+            <div>
+                <h1>{{ movie.title }} - ({{ language }})</h1>
+                <div class="seat-layout-tags">
+                    <span>{{ movie.certificate }}</span>
+                    <span>{{ movie.duration }}</span>
+                    {% for genre in movie.genres|slice:":2" %}
+                        <span>{{ genre }}</span>
+                    {% endfor %}
+                </div>
+                <p>{{ show.theatre }}<br><small>{{ show.screen }}</small></p>
+            </div>
+        </div>
+        <div class="seat-layout-ticket-count">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7a3 3 0 0 0 3-3h10a3 3 0 0 0 3 3v10a3 3 0 0 0-3 3H7a3 3 0 0 0-3-3V7Zm4 3h8V8H8v2Zm0 4h8v-2H8v2Z"/></svg>
+            {{ count }} Ticket{{ count|pluralize }}
+        </div>
+    </header>
+
+    <nav class="seat-layout-time-strip" aria-label="Show times">
+        {% for time in show.times %}
+            <a class="{% if time == selected_time %}is-active{% endif %}" href="{% url 'bookings:seat_layout' movie.slug show.id %}?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ selected_date }}&time={{ time|urlencode }}&count={{ count }}">
+                <strong>{{ time }}</strong>
+                <span>{{ format_name }}</span>
+                {% if time == selected_time %}<small>Selected</small>{% endif %}
+            </a>
+        {% endfor %}
+    </nav>
+
+    <div class="seat-layout-grid">
+        {% if messages %}
+            <div class="seat-layout-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <main class="seat-map-card">
+            <div class="screen-arc">
+                <span>Screen</span>
+                <small>All eyes this way please!</small>
+            </div>
+
+            <div class="seat-map">
+                {% for section in seat_sections reversed %}
+                    <section class="seat-section">
+                        <h2>&#8377;{{ section.price }} {{ section.label }}</h2>
+                        {% for row in section.rows %}
+                            <div class="seat-row">
+                                <span class="row-label">{{ row.name }}</span>
+                                <div class="seat-buttons">
+                                    {% for cluster in row.clusters %}
+                                        <span class="seat-cluster">
+                                            {% for seat in cluster %}
+                                                <button
+                                                    type="button"
+                                                    class="seat-button is-{{ seat.status }}"
+                                                    :class="{ 'is-selected': isSelected('{{ seat.id }}') }"
+                                                    {% if seat.status == "sold" %}disabled{% endif %}
+                                                    @click="toggle('{{ seat.id }}', {{ seat.price }})"
+                                                >{{ seat.number }}</button>
+                                            {% endfor %}
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endfor %}
+            </div>
+        </main>
+
+        <aside class="booking-summary-card">
+            <h2>Booking Summary</h2>
+            <strong>{{ movie.title }} - ({{ language }})</strong>
+            <ul>
+                <li>{{ selected_date_display }}</li>
+                <li>{{ selected_time }}</li>
+                <li>{{ show.theatre }}</li>
+                <li>{{ show.screen }}</li>
+            </ul>
+            <div class="summary-seats">
+                <span>Selected Seats (<span x-text="selected.length"></span>)</span>
+                <template x-if="selected.length === 0">
+                    <p>No seats selected</p>
+                </template>
+                <div x-show="selected.length" x-cloak>
+                    <template x-for="seat in selected" :key="seat.id">
+                        <button type="button" @click="toggle(seat.id, seat.price)">
+                            <span x-text="seat.id"></span>
+                            <small>&times;</small>
+                        </button>
+                    </template>
+                </div>
+            </div>
+            <div class="summary-total">
+                <span>Total Amount <small>(Incl. of all taxes)</small></span>
+                <strong>&#8377;<span x-text="total()"></span></strong>
+            </div>
+        </aside>
+
+        <aside class="seat-legend-card">
+            <span class="legend-available">Available</span>
+            <span class="legend-bestseller">Bestseller</span>
+            <span class="legend-selected">Selected</span>
+            <span class="legend-sold">Sold</span>
+        </aside>
+    </div>
+
+    <footer class="seat-summary">
+        <div>
+            <strong x-text="selected.length ? `${selected.length} Seat${selected.length > 1 ? 's' : ''} Selected` : 'Select your seats'"></strong>
+            <span x-text="selectedText()"></span>
+        </div>
+        <div>
+            <small>Total</small>
+            <strong>&#8377;<span x-text="total()"></span></strong>
+        </div>
+        <button type="button" :disabled="selected.length !== max" @click="confirmOpen = true">
+            Continue to Pay <span>&rarr;</span>
+        </button>
+    </footer>
+
+    <div class="booking-confirm-overlay" x-cloak x-show="confirmOpen" x-transition.opacity>
+        <form class="booking-confirm-modal" method="post" @click.outside="confirmOpen = false">
+            {% csrf_token %}
+            <button class="booking-confirm-close" type="button" @click="confirmOpen = false" aria-label="Close confirmation">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 12.6 12.6-1.4 1.4L5 6.4 6.4 5Zm11.2 0L19 6.4 6.4 19 5 17.6 17.6 5Z"/></svg>
+            </button>
+            <template x-for="seat in selected" :key="`input-${seat.id}`">
+                <input type="hidden" name="seats" :value="seat.id">
+            </template>
+            <header>
+                <span class="ticket-status">Confirm booking</span>
+                <h2>{{ movie.title }} - ({{ language }})</h2>
+                <p>{{ show.theatre }} • {{ show.screen }}</p>
+            </header>
+            <dl>
+                <div>
+                    <dt>Date & time</dt>
+                    <dd>{{ selected_date_display }} at {{ selected_time }}</dd>
+                </div>
+                <div>
+                    <dt>Seats</dt>
+                    <dd x-text="selectedText()"></dd>
+                </div>
+                <div>
+                    <dt>Tickets</dt>
+                    <dd>{{ count }} Ticket{{ count|pluralize }}</dd>
+                </div>
+                <div>
+                    <dt>Total</dt>
+                    <dd>&#8377;<span x-text="total()"></span></dd>
+                </div>
+            </dl>
+            <p class="booking-confirm-note">After confirmation these seats will be blocked for this show and saved in My Tickets.</p>
+            <button class="booking-confirm-submit" type="submit">
+                Confirm Booking <span>&rarr;</span>
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

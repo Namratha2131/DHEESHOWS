@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Account | DheeShows{% endblock %}
+{% block body_class %}home-layout account-page{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="account-screen">
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+        <span class="toggle-text light-text">LIGHT<br>MODE</span>
+        <span class="toggle-text dark-text">DARK<br>MODE</span>
+        <span class="toggle-knob">
+            <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/>
+            </svg>
+            <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/>
+            </svg>
+        </span>
+    </button>
+
+    <div class="account-shell">
+        <header class="account-heading">
+            <h1>My Account</h1>
+            <p>Manage your personal information and account settings</p>
+        </header>
+
+        <form class="account-form" method="post" enctype="multipart/form-data" autocomplete="off" data-account-form>
+            {% csrf_token %}
+
+            {% if messages %}
+                <div class="account-message-list">
+                    {% for message in messages %}
+                        <p class="account-message {{ message.tags }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="account-message-list">
+                    {% for error in form.non_field_errors %}
+                        <p class="account-message error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <section class="account-avatar-section">
+                <label class="account-avatar-control" for="{{ form.avatar.id_for_label }}" aria-label="Upload profile photo">
+                    <span class="account-avatar-preview">
+                        {% if profile.avatar %}
+                            <img data-avatar-preview src="{{ profile.avatar.url }}" alt="{{ user.get_full_name|default:user.email }}">
+                        {% else %}
+                            <span data-avatar-initial>{{ user.first_name|default:user.email|first|upper }}</span>
+                            <img data-avatar-preview alt="" hidden>
+                        {% endif %}
+                    </span>
+                    <span class="account-camera-badge" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 4 7.6 6H4v14h16V6h-3.6L15 4H9Zm3 5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 1.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Z"/>
+                        </svg>
+                    </span>
+                </label>
+                {{ form.avatar }}
+                <h2>Click on the photo to upload</h2>
+                <p>JPG, PNG or GIF. Max size 2MB.</p>
+                {% for error in form.avatar.errors %}
+                    <small class="account-field-error">{{ error }}</small>
+                {% endfor %}
+            </section>
+
+            <section class="account-card">
+                <div class="account-card-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h2v-1c0-1.4 2.6-3 6-3s6 1.6 6 3v1h2v-1c0-2.8-3.6-5-8-5Z"/>
+                    </svg>
+                    <h2>Personal Information</h2>
+                </div>
+                <div class="account-field">
+                    <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                    <div class="account-input-wrap">
+                        {{ form.full_name }}
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.4 0-8 2.2-8 5v1h2v-1c0-1.4 2.6-3 6-3s6 1.6 6 3v1h2v-1c0-2.8-3.6-5-8-5Z"/>
+                        </svg>
+                    </div>
+                    {% for error in form.full_name.errors %}
+                        <small class="account-field-error">{{ error }}</small>
+                    {% endfor %}
+                </div>
+                <div class="account-field">
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    <div class="account-input-wrap">
+                        {{ form.email }}
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 6h16v12H4V6Zm2 2v.4l6 4 6-4V8H6Zm12 8v-5.2l-6 4-6-4V16h12Z"/>
+                        </svg>
+                    </div>
+                    <p class="account-helper">Email address cannot be changed.</p>
+                </div>
+            </section>
+
+            <section class="account-card">
+                <div class="account-card-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17 9h-1V7A4 4 0 0 0 8 7v2H7a2 2 0 0 0-2 2v8h14v-8a2 2 0 0 0-2-2ZM10 7a2 2 0 0 1 4 0v2h-4V7Zm7 10H7v-6h10v6Z"/>
+                    </svg>
+                    <h2>Change Password</h2>
+                </div>
+                <div class="account-password-grid">
+                    <label for="{{ form.current_password.id_for_label }}">Current Password</label>
+                    <div class="account-input-wrap account-password-wrap">
+                        {{ form.current_password }}
+                        <button type="button" class="password-eye" data-password-toggle aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5c5 0 8.6 4.3 9.7 6.2l.4.8-.4.8C20.6 14.7 17 19 12 19s-8.6-4.3-9.7-6.2L1.9 12l.4-.8C3.4 9.3 7 5 12 5Zm0 2c-3.6 0-6.4 2.8-7.6 5 1.2 2.2 4 5 7.6 5s6.4-2.8 7.6-5C18.4 9.8 15.6 7 12 7Zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <label for="{{ form.new_password.id_for_label }}">New Password</label>
+                    <div class="account-input-wrap account-password-wrap">
+                        {{ form.new_password }}
+                        <button type="button" class="password-eye" data-password-toggle aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5c5 0 8.6 4.3 9.7 6.2l.4.8-.4.8C20.6 14.7 17 19 12 19s-8.6-4.3-9.7-6.2L1.9 12l.4-.8C3.4 9.3 7 5 12 5Zm0 2c-3.6 0-6.4 2.8-7.6 5 1.2 2.2 4 5 7.6 5s6.4-2.8 7.6-5C18.4 9.8 15.6 7 12 7Zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <label for="{{ form.confirm_password.id_for_label }}">Confirm New Password</label>
+                    <div class="account-input-wrap account-password-wrap">
+                        {{ form.confirm_password }}
+                        <button type="button" class="password-eye" data-password-toggle aria-label="Show password">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5c5 0 8.6 4.3 9.7 6.2l.4.8-.4.8C20.6 14.7 17 19 12 19s-8.6-4.3-9.7-6.2L1.9 12l.4-.8C3.4 9.3 7 5 12 5Zm0 2c-3.6 0-6.4 2.8-7.6 5 1.2 2.2 4 5 7.6 5s6.4-2.8 7.6-5C18.4 9.8 15.6 7 12 7Zm0 2.2a2.8 2.8 0 1 1 0 5.6 2.8 2.8 0 0 1 0-5.6Z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                {% for error in form.current_password.errors %}
+                    <small class="account-field-error">{{ error }}</small>
+                {% endfor %}
+                {% for error in form.new_password.errors %}
+                    <small class="account-field-error">{{ error }}</small>
+                {% endfor %}
+                {% for error in form.confirm_password.errors %}
+                    <small class="account-field-error">{{ error }}</small>
+                {% endfor %}
+            </section>
+
+            <section class="account-card">
+                <div class="account-card-title">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Z"/>
+                    </svg>
+                    <h2>Date of Birth</h2>
+                </div>
+                <div class="account-password-grid single-row">
+                    <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                    <div class="account-input-wrap">
+                        {{ form.date_of_birth }}
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Z"/>
+                        </svg>
+                    </div>
+                </div>
+                {% for error in form.date_of_birth.errors %}
+                    <small class="account-field-error">{{ error }}</small>
+                {% endfor %}
+            </section>
+
+            <section class="account-security-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3 20 6v5.8c0 4.2-2.7 7.5-8 9.2-5.3-1.7-8-5-8-9.2V6l8-3Zm3.8 7.1-4.7 4.7-2.3-2.2-1.4 1.4 3.7 3.6 6.1-6.1-1.4-1.4Z"/>
+                </svg>
+                <div>
+                    <h2>Your information is secure and encrypted</h2>
+                    <p>We use industry-standard encryption to protect your personal data.</p>
+                </div>
+            </section>
+
+            <button class="account-save-button" type="submit">Save Changes</button>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/home.js' %}"></script>
+    <script src="{% static 'js/account.js' %}"></script>
+{% endblock %}

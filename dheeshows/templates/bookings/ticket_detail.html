@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ticket {{ booking.ticket_code }} | DheeShows{% endblock %}
+{% block body_class %}home-layout tickets-layout ticket-detail-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/></svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/></svg>
+    </span>
+</button>
+
+<section class="ticket-detail-page">
+    <div class="ticket-detail-shell">
+        <div class="tickets-heading ticket-detail-heading">
+            <a class="ticket-title-back" href="{% url 'bookings:my_tickets' %}" aria-label="Back to my tickets">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.7 5.3 9 12l6.7 6.7-1.4 1.4L6.2 12l8.1-8.1 1.4 1.4Z"/></svg>
+            </a>
+            <h1>My Tickets</h1>
+        </div>
+
+        {% if messages %}
+            <div class="ticket-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <article class="ticket-detail-feature-card">
+            <div class="ticket-detail-poster-large">
+                {% if booking.show.movie.poster %}
+                    <img src="{{ booking.show.movie.poster.url }}" alt="{{ booking.show.movie.title }} poster">
+                {% else %}
+                    <span>Movie</span>
+                {% endif %}
+            </div>
+
+            <div class="ticket-detail-content">
+                <span class="ticket-status is-{{ booking.status_tone }}">{{ booking.display_status }}</span>
+                <h2>{{ booking.show.movie.title }}</h2>
+                <p class="ticket-language-line">{{ booking.show.language }} &bull; {{ booking.show.format }}</p>
+
+                <div class="ticket-detail-grid">
+                    <div class="ticket-detail-info">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Z"/></svg>
+                        <small>Show Time</small>
+                        <strong>{{ booking.show.show_time|date:"D, d M Y" }}<br>at {{ booking.show.show_time|time:"h:i A" }}</strong>
+                    </div>
+                    <div class="ticket-detail-info">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+                        <small>Location</small>
+                        <strong>{{ booking.show.screen.theatre.name }}<br>{{ booking.show.screen.theatre.location }}</strong>
+                    </div>
+                    <div class="ticket-detail-info">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4V5Zm2 2v8h12V7H6Zm3 11h6v2H9v-2Z"/></svg>
+                        <small>Screen</small>
+                        <strong>{{ booking.show.screen.name }}</strong>
+                    </div>
+                    <div class="ticket-detail-info">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6h2v10H5V10h2V4Zm2 6h6V6H9v4Zm-1 3v5h8v-5H8Z"/></svg>
+                        <small>Booking ID</small>
+                        <strong>{{ booking.ticket_code }}</strong>
+                    </div>
+                    <div class="ticket-detail-info">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 18h8v2H8v-2Zm-2-7h12a4 4 0 0 1 4 4v3h-2v-3a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3H2v-3a4 4 0 0 1 4-4Zm0-6h12v5H6V5Z"/></svg>
+                        <small>Seats</small>
+                        <strong>{{ booking.seats_display|default:"Not assigned" }}</strong>
+                    </div>
+                    <div class="ticket-detail-info ticket-detail-amount">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v2h-5a4 4 0 0 1 3.5 3H18v2h-1.5a4 4 0 0 1-3.8 3.9L17 20h-3l-5-6v-1h3.1a2 2 0 0 0 2.1-2H6V9h8.1A2.2 2.2 0 0 0 12 6H6V4Z"/></svg>
+                        <small>Total Amount</small>
+                        <strong>&#8377;{{ booking.grand_total }}</strong>
+                    </div>
+                </div>
+
+                <div class="ticket-booking-strip">
+                    <div>
+                        <small>Booking For</small>
+                        {% with seat_count=booking.seat_links.all|length %}
+                            <strong>{{ seat_count }} Ticket{{ seat_count|pluralize }}</strong>
+                        {% endwith %}
+                    </div>
+                    {% if booking.can_cancel %}
+                        <form method="post" action="{% url 'bookings:cancel_ticket' booking.id %}">
+                            {% csrf_token %}
+                            <button type="submit">Cancel Ticket</button>
+                        </form>
+                    {% else %}
+                        <p>
+                            {% if booking.is_over %}
+                                This show is over. Your ticket is kept in history.
+                            {% else %}
+                                Cancellation closes {{ cancel_cutoff_hours }} hours before showtime.
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+
+        <section class="snack-section">
+            <p class="eyebrow">Add-ons</p>
+            <h2>Snacks & Drinks</h2>
+
+            {% if snacks %}
+                <form method="post" class="snack-grid">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="snacks">
+                    {% for card in snack_cards %}
+                        <article class="snack-card">
+                            <div class="snack-art">
+                                {% if card.snack.image %}
+                                    <img src="{{ card.snack.image.url }}" alt="{{ card.snack.name }}">
+                                {% endif %}
+                            </div>
+                            <h3>{{ card.snack.name }}</h3>
+                            <p>{{ card.snack.description }}</p>
+                            <strong>&#8377;{{ card.snack.price }}</strong>
+                            <label>
+                                <span>Qty</span>
+                                <input type="number" name="snack_{{ card.snack.id }}" min="0" max="10" value="{{ card.quantity }}">
+                            </label>
+                        </article>
+                    {% endfor %}
+                    <button class="snack-submit" type="submit">Update Snacks</button>
+                </form>
+            {% else %}
+                <div class="snack-grid snack-grid-preview">
+                    {% for snack in default_snacks %}
+                        <article class="snack-card">
+                            <div class="snack-art snack-art-fallback"></div>
+                            <h3>{{ snack.name }}</h3>
+                            <p>{{ snack.description }}</p>
+                            <strong>&#8377;{{ snack.price }}</strong>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <aside class="snack-note-card">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-1 14H8L7 7Zm2.2 2 .7 10h4.2l.7-10H9.2ZM8 5l1-2h6l1 2H8ZM5 5h14v2H5V5Z"/></svg>
+                <div>
+                    <h3>Snacks and drinks are available at the theatre.</h3>
+                    <p>You can purchase your favorite snacks directly at the counter.</p>
+                </div>
+            </aside>
+
+            {% if booking.snack_links.all %}
+                <div class="selected-snacks">
+                    <h3>Selected snacks</h3>
+                    {% for link in booking.snack_links.all %}
+                        <p>{{ link.snack.name }} x {{ link.quantity }} - &#8377;{{ link.line_total }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

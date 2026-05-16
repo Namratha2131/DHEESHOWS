@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Search | DheeShows{% endblock %}
+
+{% block content %}
+{{ search_items|json_script:"search-data" }}
+<section class="search-page" x-data="unifiedSearch('{{ query|escapejs }}')" x-init="init()">
+    <div class="search-shell">
+        <form class="search-hero-form" method="get">
+            <input type="search" name="q" placeholder="Search for Movies, Events, Plays & more" x-model="query" autofocus>
+        </form>
+
+        <div class="search-category-bar">
+            <a href="{% url 'movies:list' %}">Movies</a>
+            <a href="#">Stream</a>
+            <a href="{% url 'events:list' %}">Events</a>
+            <a href="#">Plays</a>
+            <a href="{% url 'sports:home' %}">Sports</a>
+            <a href="#">Activities</a>
+            <span>&rsaquo;</span>
+        </div>
+
+        <div x-show="!query" x-cloak>
+            <div class="search-section-title">
+                <span>Recent Searches</span>
+                <a href="{% url 'core:clear_searches' %}">Clear</a>
+            </div>
+            <div class="search-list">
+                {% for item in recent_searches %}
+                    <a href="{% url 'core:search' %}?q={{ item|urlencode }}">
+                        <span>{{ item }}</span>
+                        <small>Recent</small>
+                    </a>
+                {% empty %}
+                    <div class="search-placeholder">Your recent searches will appear here.</div>
+                {% endfor %}
+            </div>
+
+            <div class="search-section-title">
+                <span>Trending Searches</span>
+            </div>
+            <div class="search-list">
+                {% for item in trending_searches %}
+                    <a href="{% url 'core:search' %}?q={{ item|urlencode }}">
+                        <span>{{ item }}</span>
+                        <small>Movie</small>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="search-results" x-show="query" x-cloak>
+            <template x-for="item in results()" :key="`${item.type}-${item.title}`">
+                <a class="search-result-row" :href="item.url">
+                    <div class="search-icon" x-text="item.type.charAt(0)"></div>
+                    <div>
+                        <strong x-text="item.title"></strong>
+                        <p><span x-text="item.type"></span> &bull; <span x-text="item.meta"></span></p>
+                    </div>
+                </a>
+            </template>
+            <div class="search-placeholder" x-show="results().length === 0">
+                No results found. Try movies, theatres, events, or sports.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function unifiedSearch(initialQuery) {
+        return {
+            query: initialQuery || "",
+            items: [],
+            init() {
+                this.items = JSON.parse(document.getElementById("search-data").textContent);
+            },
+            results() {
+                const value = this.query.trim().toLowerCase();
+                if (!value) return [];
+                return this.items.filter((item) =>
+                    `${item.title} ${item.type} ${item.meta}`.toLowerCase().includes(value)
+                );
+            },
+        };
+    }
+</script>
+{% endblock %}

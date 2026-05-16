@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Select Seats | DheeShows{% endblock %}
+{% block body_class %}seat-count-flow{% endblock %}
+
+{% block content %}
+<section class="seat-count-page" x-data="{ count: 3 }">
+    <div class="seat-count-backdrop"></div>
+    <article class="seat-count-modal">
+        <a class="seat-modal-close" href="{% url 'bookings:theatre_timings' movie.slug %}?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ selected_date }}" aria-label="Back to showtimes">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.4 5 12.6 12.6-1.4 1.4L5 6.4 6.4 5Zm11.2 0L19 6.4 6.4 19 5 17.6 17.6 5Z"/></svg>
+        </a>
+
+        <header class="seat-count-head">
+            <h1>How many seats?</h1>
+            <p>Choose the number of seats you want to book</p>
+        </header>
+
+        <div class="seat-vehicle-row">
+            {% for number in seat_counts %}
+                <button type="button" :class="{ 'is-active': count === {{ number }} }" @click="count = {{ number }}">
+                    <span>
+                        {% if number == 1 %}
+                            <img src="{% static 'images/seat-icons/seat-1.png' %}" alt="" aria-hidden="true">
+                        {% elif number == 2 %}
+                            <img src="{% static 'images/seat-icons/seat-2.png' %}" alt="" aria-hidden="true">
+                        {% elif number == 3 %}
+                            <img src="{% static 'images/seat-icons/seat-3.png' %}" alt="" aria-hidden="true">
+                        {% elif number == 4 %}
+                            <img src="{% static 'images/seat-icons/seat-4.png' %}" alt="" aria-hidden="true">
+                        {% elif number == 5 %}
+                            <img src="{% static 'images/seat-icons/seat-5.png' %}" alt="" aria-hidden="true">
+                        {% elif number == 6 %}
+                            <img src="{% static 'images/seat-icons/seat-6.png' %}" alt="" aria-hidden="true">
+                        {% else %}
+                            <img src="{% static 'images/seat-icons/seat-8.png' %}" alt="" aria-hidden="true">
+                        {% endif %}
+                    </span>
+                    <strong>{{ number }}</strong>
+                </button>
+            {% endfor %}
+        </div>
+
+        <div class="seat-count-divider">
+            <div class="seat-status-legend">
+                <span class="available">Available</span>
+                <span class="fast">Filling Fast</span>
+            </div>
+        </div>
+
+        <div class="seat-class-info-row">
+            {% for section in seat_sections %}
+                <article class="seat-class-info-card is-{{ section.status }}">
+                    {% if section.icon == "recliner" %}
+                        <img class="seat-class-icon" src="{% static 'images/seat-icons/class-recliner.png' %}" alt="" aria-hidden="true">
+                    {% elif section.icon == "prime" %}
+                        <img class="seat-class-icon" src="{% static 'images/seat-icons/class-prime.png' %}" alt="" aria-hidden="true">
+                    {% elif section.icon == "classic-plus" %}
+                        <img class="seat-class-icon" src="{% static 'images/seat-icons/class-classic-plus.png' %}" alt="" aria-hidden="true">
+                    {% else %}
+                        <img class="seat-class-icon" src="{% static 'images/seat-icons/class-classic.png' %}" alt="" aria-hidden="true">
+                    {% endif %}
+                    <h2>{{ section.label|title }}</h2>
+                    <strong>&#8377;{{ section.price }}</strong>
+                    {% if section.status == "full" %}
+                        <small>Full</small>
+                    {% elif section.status == "fast" %}
+                        <small>Filling Fast</small>
+                    {% else %}
+                        <small>Available</small>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+
+        <a class="select-seats-button" :href="`{% url 'bookings:seat_layout' movie.slug show.id %}?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ selected_date }}&time={{ selected_time|urlencode }}&count=${count}`">
+            Select Seats <span>&rarr;</span>
+        </a>
+    </article>
+</section>
+{% endblock %}

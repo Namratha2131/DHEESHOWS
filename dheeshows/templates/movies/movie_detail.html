@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ movie.title }} | DheeShows{% endblock %}
+{% block body_class %}home-layout movie-detail-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/>
+        </svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/>
+        </svg>
+    </span>
+</button>
+
+<div class="movie-sticky-header">
+    <strong>{{ movie.title }}</strong>
+    {% if movie.is_bookable %}
+        <button class="sticky-book-link" type="button" data-book-modal-open>Book tickets</button>
+    {% else %}
+        <span class="sticky-book-link is-disabled">Coming soon</span>
+    {% endif %}
+</div>
+
+<section class="movie-detail-page themed-movie-detail">
+    <nav class="category-selector movie-detail-tabs" aria-label="Entertainment categories">
+        <a class="is-active" href="{% url 'movies:list' %}">Movies</a>
+        <a href="{% url 'events:list' %}">Events</a>
+        <a href="{% url 'sports:home' %}">Sports</a>
+    </nav>
+
+    <section class="movie-detail-hero"{% if movie.cover_url %} style="--movie-cover: url('{{ movie.cover_url }}');"{% endif %}>
+        <div class="movie-detail-poster-frame">
+            {% if movie.poster_url %}
+                <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster">
+            {% else %}
+                <div class="movie-poster-fallback">Movie<br>Poster</div>
+            {% endif %}
+            <span>In Cinemas</span>
+        </div>
+
+        <div class="movie-hero-content">
+            <p class="eyebrow">Now Showing</p>
+            <h1>{{ movie.title }}</h1>
+            <div class="movie-rating-box">
+                <strong>{{ movie.rating }} <span>({{ movie.votes }})</span></strong>
+                <button type="button">Rate now</button>
+            </div>
+            <p class="movie-meta">
+                {{ movie.duration }} &bull; {{ movie.genres|join:", " }} &bull; {{ movie.certificate }} &bull; {{ movie.release_date }}
+            </p>
+            <div class="option-row">
+                {% for format in movie.formats %}
+                    <span>{{ format }}</span>
+                {% endfor %}
+            </div>
+            <div class="option-row">
+                {% for language in movie.languages %}
+                    <span>{{ language }}</span>
+                {% endfor %}
+            </div>
+            <div class="movie-action-row">
+                {% if movie.is_bookable %}
+                    <button class="primary-book-button" type="button" data-book-modal-open>Book Tickets <span>&rsaquo;</span></button>
+                {% else %}
+                    <span class="primary-book-button is-disabled">Releasing on {{ movie.release_cta_date }}</span>
+                {% endif %}
+                <button class="trailer-button" type="button">Watch Trailer <span>&#9655;</span></button>
+            </div>
+        </div>
+    </section>
+
+    <div class="movie-detail-shell">
+        <section class="movie-info-section">
+            <h2>About the movie</h2>
+            <p>{{ movie.about }}</p>
+        </section>
+
+        <section class="movie-info-section">
+            <div class="movie-section-title">
+                <h2>Top offers for you</h2>
+            </div>
+            <div class="offer-row">
+                <article><span>&#127915;</span><strong>YES Private Debit Card Offer</strong><small>Tap to view details</small></article>
+                <article><span>&#127903;</span><strong>Buy 1 get 1 movie ticket free + 50% off items</strong><small>Tap to view details</small></article>
+            </div>
+        </section>
+
+        <section class="movie-info-section">
+            <div class="movie-section-title">
+                <h2>Cast</h2>
+                <a href="#">View all <span>&rsaquo;</span></a>
+            </div>
+            <div class="people-row">
+                {% for person in cast %}
+                    <article class="person-card">
+                        <div class="person-avatar {{ person.theme }}" data-placeholder="Actor">
+                            {% if person.photo_url %}
+                                <img src="{{ person.photo_url }}" alt="{{ person.name }}">
+                            {% endif %}
+                        </div>
+                        <strong>{{ person.name }}</strong>
+                        <span>as {{ person.role }}</span>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="movie-info-section">
+            <div class="movie-section-title">
+                <h2>Crew</h2>
+                <a href="#">View all <span>&rsaquo;</span></a>
+            </div>
+            <div class="people-row">
+                {% for person in crew %}
+                    <article class="person-card">
+                        <div class="person-avatar {{ person.theme }}" data-placeholder="Crew">
+                            {% if person.photo_url %}
+                                <img src="{{ person.photo_url }}" alt="{{ person.name }}">
+                            {% endif %}
+                        </div>
+                        <strong>{{ person.name }}</strong>
+                        <span>{{ person.role }}</span>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="movie-info-section reviews-section" x-data="{ pos: 0, max: Math.max({{ reviews|length }} - 3, 0) }">
+            <div class="movie-section-title">
+                <h2>Top reviews</h2>
+                <a href="#">2.4K reviews <span>&rsaquo;</span></a>
+            </div>
+            <div class="review-slider">
+                <div class="review-window">
+                    <div class="review-track" :style="`transform: translateX(-${pos * 346}px)`">
+                        {% for review in reviews %}
+                            <article class="review-card">
+                                <div class="review-user">
+                                    <div class="review-avatar"></div>
+                                    <div>
+                                        <strong>{{ review.name }}</strong>
+                                        <small>Booked on DheeShows</small>
+                                    </div>
+                                    <span>{{ review.rating }}</span>
+                                </div>
+                                <p>{{ review.text }}</p>
+                                <div class="review-card-footer">
+                                    <small>{{ review.likes }} likes</small>
+                                    <small>{{ review.time }}</small>
+                                </div>
+                            </article>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button class="review-nav next" type="button" @click="pos = Math.min(pos + 1, max)" aria-label="Next reviews">&rsaquo;</button>
+            </div>
+        </section>
+
+        <section class="movie-info-section">
+            <div class="movie-section-title">
+                <h2>You might also like</h2>
+                <a href="{% url 'movies:list' %}">View all <span>&rsaquo;</span></a>
+            </div>
+            <div class="related-movies-row">
+                {% for item in related_movies %}
+                    <a href="{% url 'movies:detail' item.slug %}" class="related-movie-card">
+                        <div>
+                            {% if item.poster_url %}
+                                <img src="{{ item.poster_url }}" alt="{{ item.title }} poster">
+                            {% endif %}
+                        </div>
+                        <strong>{{ item.title }}</strong>
+                        <span>{{ item.rating }} &bull; {{ item.votes }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="benefit-strip" aria-label="DheeShows benefits">
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.8c0 4.2-2.7 7.5-8 9.2-5.3-1.7-8-5-8-9.2V6l8-3Zm3.8 7.1-4.7 4.7-2.3-2.2-1.4 1.4 3.7 3.6 6.1-6.1-1.4-1.4Z"/></svg>
+                <div><h3>Secure Booking</h3><p>Your data is safe with us</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4V7Zm2 2v2.2a2.8 2.8 0 0 0 2.2-2.2H6Zm12 0a2.8 2.8 0 0 0 2 2.1V9h-2Zm2 6v-2a2.8 2.8 0 0 0-2 2h2ZM6 15h2.2A2.8 2.8 0 0 0 6 12.8V15Zm6-4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+                <div><h3>Instant Confirmation</h3><p>Get confirmed in seconds</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v5a3 3 0 0 0 3 3h2v-7H6v-1a6 6 0 0 1 12 0v1h-3v7h2.2A4.8 4.8 0 0 1 12.5 23H11v-2h1.5a2.8 2.8 0 0 0 2.6-2H17a3 3 0 0 0 3-3v-5a8 8 0 0 0-8-8Z"/></svg>
+                <div><h3>24/7 Support</h3><p>We're here to help anytime</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Zm3 5h2v2H9v-2Zm4 0h2v2h-2v-2Zm-4 4h2v2H9v-2Zm4 0h2v2h-2v-2Z"/></svg>
+                <div><h3>Easy & Convenient</h3><p>Book from anywhere</p></div>
+            </article>
+        </section>
+    </div>
+</section>
+
+{% if movie.is_bookable %}
+<div class="ticket-choice-overlay" data-ticket-modal aria-hidden="true">
+    <div class="ticket-choice-panel" role="dialog" aria-modal="true" aria-labelledby="ticket-choice-title">
+        <button class="ticket-choice-close" type="button" data-book-modal-close aria-label="Close booking options">
+            <span>&times;</span>
+        </button>
+        <header class="ticket-choice-head">
+            <span class="ticket-choice-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 9.2 9.2 4l2 2 1.9-1.9L20 11l-1.9 1.9 2 2L14.8 20l-2-2-1.9 1.9L4 13l1.9-1.9L4 9.2Zm5.1-.1 5.8 5.8 1.3-1.3-5.8-5.8-1.3 1.3Zm-1.9 1.9-1.2 1.2 5.8 5.8 1.2-1.2L7.2 11Z"/></svg>
+            </span>
+            <div>
+                <h2 id="ticket-choice-title">Book Your Tickets</h2>
+                <p>Choose your preferred language and format</p>
+            </div>
+        </header>
+
+        <section class="ticket-choice-section">
+            <h3>Language</h3>
+            <div class="ticket-choice-pills" data-choice-group="language">
+                {% for language in movie.languages %}
+                    <button class="{% if forloop.first %}is-selected{% endif %}" type="button" data-choice-value="{{ language }}">{{ language }}</button>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="ticket-choice-section">
+            <h3>Format</h3>
+            <div class="ticket-format-grid" data-choice-group="format">
+                {% for format in movie.formats %}
+                    <button class="{% if forloop.first %}is-selected{% endif %}" type="button" data-choice-value="{{ format }}">
+                        <span class="format-screen-icon">{{ format }}</span>
+                        <strong>{{ format }}</strong>
+                        <small>{% if "4DX" in format %}Enhanced Motion{% elif "IMAX" in format %}Large Screen{% elif "3D" in format %}Depth Experience{% else %}Standard{% endif %}</small>
+                    </button>
+                {% endfor %}
+            </div>
+        </section>
+
+        <button class="ticket-choice-continue" type="button" data-book-modal-continue data-base-url="{% url 'bookings:theatre_timings' movie.slug %}">
+            Continue <span>&rarr;</span>
+        </button>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/home.js' %}"></script>
+    <script>
+        (() => {
+            const modal = document.querySelector("[data-ticket-modal]");
+            if (!modal) return;
+            const openButtons = document.querySelectorAll("[data-book-modal-open]");
+            const closeButton = document.querySelector("[data-book-modal-close]");
+            const continueButton = document.querySelector("[data-book-modal-continue]");
+            const citySelect = document.querySelector("#city-select");
+
+            function setOpen(open) {
+                modal.classList.toggle("is-open", open);
+                modal.setAttribute("aria-hidden", open ? "false" : "true");
+                document.body.classList.toggle("ticket-modal-open", open);
+            }
+
+            document.querySelectorAll("[data-choice-group]").forEach((group) => {
+                group.addEventListener("click", (event) => {
+                    const button = event.target.closest("[data-choice-value]");
+                    if (!button) return;
+                    group.querySelectorAll("[data-choice-value]").forEach((item) => item.classList.remove("is-selected"));
+                    button.classList.add("is-selected");
+                });
+            });
+
+            openButtons.forEach((button) => button.addEventListener("click", () => setOpen(true)));
+            closeButton?.addEventListener("click", () => setOpen(false));
+            modal.addEventListener("click", (event) => {
+                if (event.target === modal) setOpen(false);
+            });
+            document.addEventListener("keydown", (event) => {
+                if (event.key === "Escape") setOpen(false);
+            });
+            continueButton?.addEventListener("click", () => {
+                const language = modal.querySelector('[data-choice-group="language"] .is-selected')?.dataset.choiceValue || "";
+                const format = modal.querySelector('[data-choice-group="format"] .is-selected')?.dataset.choiceValue || "";
+                const city = citySelect?.value || localStorage.getItem("dheeshows-city") || "Bengaluru";
+                const params = new URLSearchParams({ language, format, city });
+                window.location.href = `${continueButton.dataset.baseUrl}?${params.toString()}`;
+            });
+        })();
+    </script>
+{% endblock %}

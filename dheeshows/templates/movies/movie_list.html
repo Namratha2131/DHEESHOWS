@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Movies In {{ selected_city }} | DheeShows{% endblock %}
+{% block body_class %}home-layout movies-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+{{ movies|json_script:"movies-data" }}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/>
+        </svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/>
+        </svg>
+    </span>
+</button>
+
+<section class="movies-page themed-movies-page" x-data="movieFilters()" x-init="init()">
+    <nav class="category-selector movies-category-selector" aria-label="Entertainment categories">
+        <a class="is-active" href="{% url 'movies:list' %}">Movies</a>
+        <a href="{% url 'events:list' %}">Events</a>
+        <a href="{% url 'sports:home' %}">Sports</a>
+    </nav>
+
+    <div class="movies-list-shell">
+        <aside class="filters-panel themed-filters-panel">
+            <div class="filters-header">
+                <h1>Filters</h1>
+                <button type="button" @click="clearAll()">Clear All</button>
+            </div>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Languages</span>
+                    <button type="button" @click="clearGroup('languages')">Clear</button>
+                </div>
+                <div class="filter-options">
+                    {% for language in languages %}
+                        <button type="button" :class="{ 'is-selected': selected.languages.includes('{{ language }}') }" @click="toggle('languages', '{{ language }}')">{{ language }}</button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Genres</span>
+                    <button type="button" @click="clearGroup('genres')">Clear</button>
+                </div>
+                <div class="filter-options">
+                    {% for genre in genres %}
+                        <button type="button" :class="{ 'is-selected': selected.genres.includes('{{ genre }}') }" @click="toggle('genres', '{{ genre }}')">{{ genre }}</button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Format</span>
+                    <button type="button" @click="clearGroup('formats')">Clear</button>
+                </div>
+                <div class="filter-options">
+                    {% for format in formats %}
+                        <button type="button" :class="{ 'is-selected': selected.formats.includes('{{ format }}') }" @click="toggle('formats', '{{ format }}')">{{ format }}</button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section class="filter-card">
+                <div class="filter-title">
+                    <span>Ratings</span>
+                    <button type="button" @click="selected.minRating = null; resetRows()">Clear</button>
+                </div>
+                <div class="filter-options">
+                    <button type="button" :class="{ 'is-selected': selected.minRating === 9 }" @click="setRating(9)">9+ &#9733;</button>
+                    <button type="button" :class="{ 'is-selected': selected.minRating === 8 }" @click="setRating(8)">8+ &#9733;</button>
+                    <button type="button" :class="{ 'is-selected': selected.minRating === 7 }" @click="setRating(7)">7+ &#9733;</button>
+                    <button type="button" :class="{ 'is-selected': selected.minRating === 6 }" @click="setRating(6)">6+ &#9733;</button>
+                </div>
+            </section>
+        </aside>
+
+        <div class="movies-content">
+            <div class="movies-heading">
+                <div>
+                    <h1>Movies In {{ selected_city }}</h1>
+                    {% if using_popular_fallback %}
+                        <p>No movies found for {{ selected_city }}. Showing popular movies instead.</p>
+                    {% endif %}
+                </div>
+                <form method="get">
+                    <select name="city" onchange="this.form.submit()">
+                        <option {% if selected_city == "Bengaluru" %}selected{% endif %}>Bengaluru</option>
+                        <option {% if selected_city == "Mumbai" %}selected{% endif %}>Mumbai</option>
+                        <option {% if selected_city == "Delhi NCR" %}selected{% endif %}>Delhi NCR</option>
+                        <option {% if selected_city == "Chennai" %}selected{% endif %}>Chennai</option>
+                        <option {% if selected_city == "Hyderabad" %}selected{% endif %}>Hyderabad</option>
+                        <option {% if selected_city == "Kolkata" %}selected{% endif %}>Kolkata</option>
+                        <option {% if selected_city == "Pune" %}selected{% endif %}>Pune</option>
+                        <option {% if selected_city == "Ahmedabad" %}selected{% endif %}>Ahmedabad</option>
+                    </select>
+                </form>
+            </div>
+
+            <div class="movies-grid themed-movies-grid">
+                <template x-for="movie in visibleMovies()" :key="movie.slug">
+                    <a class="listing-card themed-listing-card" :href="`/movies/${movie.slug}/`">
+                        <div
+                            class="listing-poster"
+                            :class="movie.theme"
+                            :style="movie.poster_url ? {
+                                backgroundImage: 'url(' + movie.poster_url + ')',
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center'
+                            } : {}"
+                        >
+                            <template x-if="movie.formats && movie.formats.length">
+                                <span class="listing-format" x-text="movie.formats[0]"></span>
+                            </template>
+                            <span class="listing-rating"><span>&#9733;</span> <b x-text="movie.rating_value"></b></span>
+                        </div>
+                        <h2 x-text="movie.title"></h2>
+                        <p>
+                            <span x-text="movie.languages.slice(0, 1).join(', ')"></span>
+                            <span> &bull; </span>
+                            <span x-text="movie.genres.slice(0, 2).join(', ')"></span>
+                        </p>
+                    </a>
+                </template>
+            </div>
+
+            <div class="empty-state" x-show="filteredMovies().length === 0" x-cloak>
+                <h2>No movies match these filters</h2>
+                <p>Clear a filter to see more movies.</p>
+            </div>
+
+            <div class="movies-load-more" x-show="isLoading || visibleCount < filteredMovies().length" x-cloak>
+                <span></span>
+                <strong x-text="isLoading ? 'Loading more movies...' : 'Scroll for more movies'"></strong>
+                <small x-text="isLoading ? 'Preparing the next row' : 'Next row appears as you scroll'"></small>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/home.js' %}"></script>
+<script>
+    function movieFilters() {
+        return {
+            movies: [],
+            visibleCount: 12,
+            isLoading: false,
+            selected: {
+                languages: [],
+                genres: [],
+                formats: [],
+                minRating: null,
+            },
+            init() {
+                this.movies = JSON.parse(document.getElementById("movies-data").textContent);
+                window.addEventListener("scroll", () => this.loadOnScroll(), { passive: true });
+            },
+            resetRows() {
+                this.visibleCount = 12;
+                this.isLoading = false;
+            },
+            clearAll() {
+                this.selected.languages = [];
+                this.selected.genres = [];
+                this.selected.formats = [];
+                this.selected.minRating = null;
+                this.resetRows();
+            },
+            clearGroup(group) {
+                this.selected[group] = [];
+                this.resetRows();
+            },
+            toggle(group, value) {
+                const values = this.selected[group];
+                this.selected[group] = values.includes(value)
+                    ? values.filter((item) => item !== value)
+                    : [...values, value];
+                this.resetRows();
+            },
+            setRating(value) {
+                this.selected.minRating = this.selected.minRating === value ? null : value;
+                this.resetRows();
+            },
+            matchesList(movie, group) {
+                const selected = this.selected[group];
+                return selected.length === 0 || selected.some((item) => movie[group].includes(item));
+            },
+            filteredMovies() {
+                return this.movies.filter((movie) =>
+                    this.matchesList(movie, "languages")
+                    && this.matchesList(movie, "genres")
+                    && this.matchesList(movie, "formats")
+                    && (!this.selected.minRating || Number(movie.rating_value) >= this.selected.minRating)
+                );
+            },
+            visibleMovies() {
+                return this.filteredMovies().slice(0, this.visibleCount);
+            },
+            loadOnScroll() {
+                if (this.isLoading || this.visibleCount >= this.filteredMovies().length) return;
+                const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 520;
+                if (nearBottom) {
+                    this.isLoading = true;
+                    window.setTimeout(() => {
+                        this.visibleCount = Math.min(this.visibleCount + 4, this.filteredMovies().length);
+                        this.isLoading = false;
+                    }, 1200);
+                }
+            },
+        };
+    }
+</script>
+{% endblock %}

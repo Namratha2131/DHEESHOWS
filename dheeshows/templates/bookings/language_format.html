@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Select Format | DheeShows{% endblock %}
+
+{% block content %}
+<section class="booking-modal-page">
+    <div class="booking-backdrop"></div>
+    <div class="format-modal">
+        <div class="format-modal-head">
+            <div>
+                <small>{{ movie.title }}</small>
+                <h1>Select language and format</h1>
+            </div>
+            <a href="{% url 'movies:detail' movie.slug %}">x</a>
+        </div>
+        {% for option in options %}
+            <section class="format-group">
+                <h2>{{ option.language|upper }}</h2>
+                <div>
+                    {% for format in option.formats %}
+                        <a href="{% url 'bookings:theatre_timings' movie.slug %}?language={{ option.language|urlencode }}&format={{ format|urlencode }}">{{ format }}</a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

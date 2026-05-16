@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Tickets | DheeShows{% endblock %}
+{% block body_class %}home-layout tickets-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/></svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/></svg>
+    </span>
+</button>
+
+<section class="tickets-page">
+    <div class="tickets-shell">
+        <div class="tickets-heading">
+            <h1>My Tickets</h1>
+        </div>
+
+        {% if messages %}
+            <div class="ticket-messages">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <nav class="ticket-tabs" aria-label="Ticket sections">
+            <a class="is-active" href="#upcoming-tickets">Upcoming</a>
+            <a href="#past-tickets">Past</a>
+        </nav>
+
+        <section id="upcoming-tickets" class="ticket-section-block">
+            <div class="ticket-list">
+                {% for booking in upcoming_bookings %}
+                    {% include "bookings/partials/ticket_summary_card.html" with booking=booking %}
+                {% empty %}
+                    <div class="empty-state">
+                        <h2>No upcoming tickets</h2>
+                        <p>Your next movie bookings will appear here.</p>
+                        <a class="empty-action" href="{% url 'movies:list' %}">Browse Movies</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="past-tickets" class="ticket-section-block">
+            <h2 class="ticket-section-title">Past</h2>
+            <div class="ticket-list">
+                {% for booking in past_bookings %}
+                    {% include "bookings/partials/ticket_summary_card.html" with booking=booking %}
+                {% empty %}
+                    <div class="empty-state">
+                        <h2>No past tickets</h2>
+                        <p>Completed and older bookings will move here after showtime.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="ticket-help-card">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v4a2 2 0 1 0 0 4v2a2 2 0 1 0 0 4v4H6v-4a2 2 0 1 0 0-4v-2a2 2 0 1 0 0-4V3Zm5 5h2v2h-2V8Zm0 4h2v2h-2v-2Zm0 4h2v2h-2v-2Z"/></svg>
+            <div>
+                <h2>Can't find your booking?</h2>
+                <p>Check the Past section or contact support for help.</p>
+            </div>
+            <a href="#">Contact Support</a>
+        </aside>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

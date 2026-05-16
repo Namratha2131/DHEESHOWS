@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign Up | DheeShows{% endblock %}
+{% block body_class %}signup-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/signup.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="signup-page">
+    <section class="signup-card" aria-label="DheeShows registration form">
+        <div class="brand-block">
+            <img src="{% static 'images/auth/signup-logo.png' %}" alt="DheeShows" class="brand-logo">
+        </div>
+
+        <div class="form-heading">
+            <h1>Create <span>Account</span></h1>
+            <p>Join DheeShows today</p>
+        </div>
+
+        <form id="signupForm" method="post" autocomplete="off" data-clear-initial="{% if request.method == 'GET' %}true{% else %}false{% endif %}" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Full Name</label>
+
+                <div class="input-box">
+                    <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 12C14.2091 12 16 10.2091 16 8C16 5.79086 14.2091 4 12 4C9.79086 4 8 5.79086 8 8C8 10.2091 9.79086 12 12 12Z" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M5 20C5.8 16.8 8.4 15 12 15C15.6 15 18.2 16.8 19 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+
+                    {{ form.name }}
+                </div>
+
+                {% for error in form.name.errors %}
+                    <small class="error-message">{{ error }}</small>
+                {% endfor %}
+                <small class="error-message" id="fullNameError"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+
+                <div class="input-box">
+                    <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 6.5H20V17.5H4V6.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M4.5 7L12 13L19.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+
+                    {{ form.email }}
+                </div>
+
+                {% for error in form.email.errors %}
+                    <small class="error-message">{{ error }}</small>
+                {% endfor %}
+                <small class="error-message" id="emailError"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+
+                <div class="input-box">
+                    <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 10V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M6 10H18V20H6V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M12 14.5V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+
+                    {{ form.password }}
+
+                    <button type="button" class="toggle-password" data-target="password" aria-label="Show password">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2.5 12C4.7 7.8 8 5.8 12 5.8C16 5.8 19.3 7.8 21.5 12C19.3 16.2 16 18.2 12 18.2C8 18.2 4.7 16.2 2.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {% for error in form.password.errors %}
+                    <small class="error-message">{{ error }}</small>
+                {% endfor %}
+                <small class="error-message" id="passwordError"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+
+                <div class="input-box">
+                    <svg class="input-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 10V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M6 10H18V20H6V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M12 14.5V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+
+                    {{ form.confirm_password }}
+
+                    <button type="button" class="toggle-password" data-target="confirmPassword" aria-label="Show confirm password">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M2.5 12C4.7 7.8 8 5.8 12 5.8C16 5.8 19.3 7.8 21.5 12C19.3 16.2 16 18.2 12 18.2C8 18.2 4.7 16.2 2.5 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                    </button>
+                </div>
+
+                {% for error in form.confirm_password.errors %}
+                    <small class="error-message">{{ error }}</small>
+                {% endfor %}
+                <small class="error-message" id="confirmPasswordError"></small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group half">
+                    <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+
+                    <div class="input-box">
+                        <svg class="input-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M7 3V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M17 3V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M4.5 9H19.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M5 5.5H19V20H5V5.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        </svg>
+
+                        {{ form.date_of_birth }}
+                    </div>
+
+                    {% for error in form.date_of_birth.errors %}
+                        <small class="error-message">{{ error }}</small>
+                    {% endfor %}
+                    <small class="error-message" id="dobError"></small>
+                </div>
+
+                <div class="form-group half">
+                    <label for="{{ form.city.id_for_label }}">City</label>
+
+                    <div class="input-box select-box">
+                        <svg class="input-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M12 21C12 21 18 15.8 18 9.8C18 6.5 15.3 4 12 4C8.7 4 6 6.5 6 9.8C6 15.8 12 21 12 21Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+
+                        {{ form.city }}
+                    </div>
+
+                    {% for error in form.city.errors %}
+                        <small class="error-message">{{ error }}</small>
+                    {% endfor %}
+                    <small class="error-message" id="cityError"></small>
+                </div>
+            </div>
+
+            <div class="terms-row">
+                {{ form.terms_accepted }}
+                <label for="{{ form.terms_accepted.id_for_label }}">
+                    I agree to the <a href="#">Terms &amp; Conditions</a>
+                </label>
+            </div>
+
+            {% for error in form.terms_accepted.errors %}
+                <small class="error-message terms-error">{{ error }}</small>
+            {% endfor %}
+            <small class="error-message terms-error" id="termsError"></small>
+
+            <button type="submit" class="signup-button">
+                Sign Up
+            </button>
+
+            <div class="signin-row">
+                <span>Already have an account?</span>
+                <a href="{% url 'accounts:login' %}">Sign In</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/signup.js' %}"></script>
+{% endblock %}

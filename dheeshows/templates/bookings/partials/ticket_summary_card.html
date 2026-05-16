@@ -1,0 +1,50 @@
+<article class="ticket-card{% if booking.is_over %} is-over{% endif %}">
+    <a class="ticket-poster" href="{% url 'bookings:ticket_detail' booking.id %}">
+        {% if booking.show.movie.poster %}
+            <img src="{{ booking.show.movie.poster.url }}" alt="{{ booking.show.movie.title }} poster">
+        {% else %}
+            <span>Movie</span>
+        {% endif %}
+    </a>
+
+    <div class="ticket-card-main">
+        <span class="ticket-status is-{{ booking.status_tone }}">{{ booking.display_status }}</span>
+        <h2>{{ booking.show.movie.title }}</h2>
+        <p class="ticket-location">{{ booking.show.screen.theatre.name }}, {{ booking.show.screen.theatre.location }}</p>
+        <div class="ticket-meta-row">
+            <span>{{ booking.show.language }} &bull; {{ booking.show.format }}</span>
+            <span>{{ booking.show.screen.name }}</span>
+        </div>
+    </div>
+
+    <div class="ticket-card-info-grid">
+        <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Z"/></svg>
+            <small>Show Date</small>
+            <strong>{{ booking.show.show_time|date:"D, d M Y" }}</strong>
+        </div>
+        <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm1 5h-2v6l5 3 1-1.7-4-2.3V7Z"/></svg>
+            <small>Show Time</small>
+            <strong>{{ booking.show.show_time|time:"h:i A" }}</strong>
+        </div>
+        <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H4V5Zm2 2v8h12V7H6Zm3 11h6v2H9v-2Z"/></svg>
+            <small>Screen</small>
+            <strong>{{ booking.show.screen.name }}</strong>
+        </div>
+        <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6h2v10H5V10h2V4Zm2 6h6V6H9v4Zm-1 3v5h8v-5H8Z"/></svg>
+            <small>Seats</small>
+            <strong>{{ booking.seats_display|default:"Not assigned" }}</strong>
+        </div>
+    </div>
+
+    <aside class="ticket-card-total">
+        <small>Booking ID</small>
+        <strong>{{ booking.ticket_code }}</strong>
+        <small>Total Amount</small>
+        <em>&#8377;{{ booking.grand_total }}</em>
+        <a href="{% url 'bookings:ticket_detail' booking.id %}">View Details <span>&rarr;</span></a>
+    </aside>
+</article>

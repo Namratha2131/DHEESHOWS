@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ movie.title }} Showtimes | DheeShows{% endblock %}
+{% block body_class %}home-layout booking-showtimes-layout{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle theme">
+    <span class="toggle-text light-text">LIGHT<br>MODE</span>
+    <span class="toggle-text dark-text">DARK<br>MODE</span>
+    <span class="toggle-knob">
+        <svg class="toggle-icon sun-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 7.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6Zm0-5.2 1.2 3h-2.4L12 2Zm0 17 1.2 3h-2.4l1.2-3ZM4.2 4.2l3 1.3-1.7 1.7-1.3-3Zm14.3 14.3 3 1.3-1.7 1.7-1.3-3ZM2 12l3-1.2v2.4L2 12Zm17 0 3-1.2v2.4L19 12ZM4.2 19.8l1.3-3 1.7 1.7-3 1.3ZM18.5 5.5l1.3-3 1.7 1.7-3 1.3Z"/>
+        </svg>
+        <svg class="toggle-icon moon-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 15.8A8.2 8.2 0 0 1 8.2 4 8.5 8.5 0 1 0 20 15.8Z"/>
+        </svg>
+    </span>
+</button>
+
+<section class="booking-showtimes-page">
+    <div class="booking-showtimes-shell">
+        <header class="booking-showtimes-title">
+            <a class="booking-back-link" href="{% url 'movies:list' %}" aria-label="Back to movies">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M15.5 5.5 9 12l6.5 6.5-1.8 1.8L5.4 12l8.3-8.3 1.8 1.8Z"/>
+                </svg>
+            </a>
+            <div>
+                <h1>{{ movie.title }} - ({{ language }})</h1>
+                <div class="booking-meta-pills">
+                    <span>{{ movie.duration }}</span>
+                    <span>{{ movie.certificate }}</span>
+                    {% for genre in movie.genres|slice:":3" %}
+                        <span>{{ genre }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </header>
+
+        <section class="booking-control-card">
+            <div class="booking-date-strip">
+                {% for date in date_options %}
+                    {% if date.is_bookable %}
+                        <a class="{% if date.value == selected_date %}is-active{% endif %}" href="?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ date.value }}&price={{ price_range|urlencode }}&sort={{ sort_by|urlencode }}">
+                            <small>{{ date.weekday }}</small>
+                            <strong>{{ date.day }}</strong>
+                            <span>{{ date.month }}</span>
+                        </a>
+                    {% else %}
+                        <span class="is-disabled">
+                            <small>{{ date.weekday }}</small>
+                            <strong>{{ date.day }}</strong>
+                            <span>{{ date.month }}</span>
+                        </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <form class="booking-filter-bar" method="get">
+                <input type="hidden" name="city" value="{{ selected_city }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <label>
+                    <span>Language</span>
+                    <select name="language" onchange="this.form.submit()">
+                        {% for item in languages %}
+                            <option value="{{ item }}" {% if item == language %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span>Price Range</span>
+                    <select name="price" onchange="this.form.submit()">
+                        <option value="all" {% if price_range == "all" %}selected{% endif %}>All Prices</option>
+                        <option value="low" {% if price_range == "low" %}selected{% endif %}>Under ₹250</option>
+                        <option value="mid" {% if price_range == "mid" %}selected{% endif %}>₹251 - ₹450</option>
+                        <option value="premium" {% if price_range == "premium" %}selected{% endif %}>₹451 - ₹700</option>
+                    </select>
+                </label>
+                <label>
+                    <span>Special Formats</span>
+                    <select name="format" onchange="this.form.submit()">
+                        {% for item in formats %}
+                            <option value="{{ item }}" {% if item == format_name %}selected{% endif %}>{{ item }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span>Sort By</span>
+                    <select name="sort" onchange="this.form.submit()">
+                        <option value="default" {% if sort_by == "default" %}selected{% endif %}>Recommended</option>
+                        <option value="name" {% if sort_by == "name" %}selected{% endif %}>Theatre Name</option>
+                        <option value="price" {% if sort_by == "price" %}selected{% endif %}>Lowest Price</option>
+                    </select>
+                </label>
+            </form>
+        </section>
+
+        <div class="booking-legend">
+            <span class="available">Available</span>
+            <span class="fast">Fast Filling</span>
+        </div>
+
+        <div class="booking-theatre-list">
+            {% for theatre in theatres %}
+                <article class="booking-theatre-row">
+                    <div class="booking-theatre-brand">{{ theatre.brand }}</div>
+                    <div class="booking-theatre-info">
+                        <h2>{{ theatre.theatre }}</h2>
+                        <p>{{ theatre.distance }} away</p>
+                        <small>Cancellation available</small>
+                    </div>
+                    <div class="booking-showtime-list">
+                        {% for slot in theatre.time_options %}
+                            <a class="booking-time-pill" href="{% url 'bookings:seat_count' movie.slug slot.show_id %}?city={{ selected_city|urlencode }}&language={{ language|urlencode }}&format={{ format_name|urlencode }}&date={{ selected_date }}&time={{ slot.time|urlencode }}">
+                                <strong>{{ slot.time }}</strong>
+                                <span>{{ slot.screen }}</span>
+                                <div class="booking-price-popover">
+                                    {% for label, price in slot.prices %}
+                                        <span>
+                                            <strong>&#8377;{{ price|floatformat:0 }}</strong>
+                                            <small>{{ label }}</small>
+                                            <em>Available</em>
+                                        </span>
+                                    {% endfor %}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="booking-empty-state">
+                    <h2>No matching theatres</h2>
+                    <p>Try a different language, format, or price range for {{ selected_city }}.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <section class="benefit-strip" aria-label="DheeShows benefits">
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5.8c0 4.2-2.7 7.5-8 9.2-5.3-1.7-8-5-8-9.2V6l8-3Zm3.8 7.1-4.7 4.7-2.3-2.2-1.4 1.4 3.7 3.6 6.1-6.1-1.4-1.4Z"/></svg>
+                <div><h3>Secure Booking</h3><p>Your data is safe with us</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4V7Zm2 2v2.2a2.8 2.8 0 0 0 2.2-2.2H6Zm12 0a2.8 2.8 0 0 0 2 2.1V9h-2Zm2 6v-2a2.8 2.8 0 0 0-2 2h2ZM6 15h2.2A2.8 2.8 0 0 0 6 12.8V15Zm6-4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z"/></svg>
+                <div><h3>Instant Confirmation</h3><p>Get confirmed in seconds</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8v5a3 3 0 0 0 3 3h2v-7H6v-1a6 6 0 0 1 12 0v1h-3v7h2.2A4.8 4.8 0 0 1 12.5 23H11v-2h1.5a2.8 2.8 0 0 0 2.6-2H17a3 3 0 0 0 3-3v-5a8 8 0 0 0-8-8Z"/></svg>
+                <div><h3>24/7 Support</h3><p>We're here to help anytime</p></div>
+            </article>
+            <article>
+                <svg class="benefit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2Zm11 8H6v10h12V10ZM6 8h12V7H6v1Zm3 5h2v2H9v-2Zm4 0h2v2h-2v-2Zm-4 4h2v2H9v-2Zm4 0h2v2h-2v-2Z"/></svg>
+                <div><h3>Easy & Convenient</h3><p>Book from anywhere</p></div>
+            </article>
+        </section>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+    <script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

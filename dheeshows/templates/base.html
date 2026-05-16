@@ -1,0 +1,104 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}DheeShows{% endblock %}</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <header>
+        <nav class="site-nav" x-data="{ open: false }">
+            <a class="brand" href="{% url 'core:home' %}" aria-label="DheeShows home">
+                <img class="logo-default" src="{% static 'images/dheeshows-logo-wide.png' %}" alt="DheeShows">
+                <img class="logo-light" src="{% static 'images/home/dheeshows-logo-light.png' %}" alt="DheeShows">
+                <img class="logo-dark" src="{% static 'images/home/dheeshows-logo-dark.png' %}" alt="DheeShows">
+            </a>
+
+            {% if user.is_authenticated %}
+                <form class="nav-search" role="search" action="{% url 'core:search' %}" method="get" data-nav-search data-suggest-url="{% url 'core:search_suggest' %}">
+                    <span class="nav-search-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M10.8 4a6.8 6.8 0 0 1 5.4 10.9l3.4 3.4-1.3 1.3-3.4-3.4A6.8 6.8 0 1 1 10.8 4Zm0 1.8a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/>
+                        </svg>
+                    </span>
+                    <input type="search" name="q" placeholder="Search for Movies, Events, Plays & more" autocomplete="off" spellcheck="false" aria-label="Search DheeShows">
+                    <button class="nav-search-clear" type="button" aria-label="Clear search" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4 6.4 5Z"/>
+                        </svg>
+                    </button>
+                    <div class="nav-search-panel" data-search-panel hidden>
+                        <div class="nav-search-loading">Loading searches...</div>
+                    </div>
+                </form>
+
+                <div class="location-select">
+                    <label for="city-select">Location</label>
+                    <select id="city-select">
+                        <option>Bengaluru</option>
+                        <option>Mumbai</option>
+                        <option>Delhi NCR</option>
+                        <option>Chennai</option>
+                        <option>Hyderabad</option>
+                        <option>Kolkata</option>
+                        <option>Pune</option>
+                        <option>Ahmedabad</option>
+                    </select>
+                </div>
+
+                <div class="profile-menu">
+                    <button class="avatar-button{% if user.profile.avatar %} has-avatar{% endif %}" type="button" @click="open = !open" @click.outside="open = false" aria-label="Open profile menu">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" alt="{{ user.get_full_name|default:user.email }}">
+                        {% else %}
+                            {{ user.first_name|default:user.email|first|upper }}
+                        {% endif %}
+                    </button>
+                    <div class="profile-dropdown" x-cloak x-show="open" x-transition>
+                        <a href="{% url 'accounts:manage_account' %}">Manage Account</a>
+                        <a href="{% url 'bookings:my_tickets' %}">My Tickets</a>
+                        <form method="post" action="{% url 'accounts:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit">Logout</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div>
+            <a class="footer-brand" href="{% url 'core:home' %}">
+                <img class="logo-default" src="{% static 'images/dheeshows-logo-wide.png' %}" alt="DheeShows">
+                <img class="logo-light" src="{% static 'images/home/dheeshows-logo-light.png' %}" alt="DheeShows">
+                <img class="logo-dark" src="{% static 'images/home/dheeshows-logo-dark.png' %}" alt="DheeShows">
+            </a>
+            <p>Book movies, events, sports and more with instant confirmation.</p>
+        </div>
+        <div>
+            <strong>Explore</strong>
+            <a href="{% url 'movies:list' %}">Movies</a>
+            <a href="{% url 'events:list' %}">Events</a>
+            <a href="{% url 'sports:home' %}">Sports</a>
+        </div>
+        <div>
+            <strong>Support</strong>
+            <a href="{% url 'accounts:manage_account' %}">Manage Account</a>
+            <a href="{% url 'bookings:my_tickets' %}">My Tickets</a>
+            <a href="#">Help Center</a>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/nav-search.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>
